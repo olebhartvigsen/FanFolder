@@ -520,13 +520,7 @@
     .demo-stage video, .demo-stage iframe { visibility: hidden; }
     .demo-stage[data-view="video"] video, .demo-stage[data-view="vector"] iframe { visibility: visible; }
     .demo-stage[data-view] img { visibility: hidden; }
-    #demo-toggle {
-      position: absolute; right: 0; bottom: 0; width: 44px; height: 44px;
-      padding: 0; border: 0; border-radius: 50%; color: var(--text);
-      background: transparent; cursor: pointer;
-    }
-    #demo-toggle svg { width: 18px; height: 18px; vertical-align: middle; fill: currentColor; }
-    #demo-toggle:not([data-playing]) .pause-icon, #demo-toggle[data-playing] .play-icon { display: none; }
+
     .hv-stage {
       position: relative;
       width: 100%;
@@ -1458,24 +1452,18 @@
         <source src="assets/taskbar-demo.webm" type='video/webm; codecs="vp9"'>
       </video>
     </div>
-    <button type="button" id="demo-toggle" aria-controls="demo-stage" aria-label="Play demo" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-icon" d="M7 3v18l14-9z"/><path class="pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
-    </button>
+
   </figure>
 </header>
 
 <script>
   (() => {
     const video = document.getElementById('heroVideo');
-    const toggle = document.getElementById('demo-toggle');
+
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const stage = document.getElementById('demo-stage');
     let playing = false, vector, alphaOK = false;
-    function setPlaying(value) {
-      playing = value;
-      toggle.setAttribute('aria-label', value ? 'Pause demo' : 'Play demo');
-      toggle.toggleAttribute('data-playing', value);
-    }
+
     const frameOrigin = location.protocol === 'file:' ? '*' : location.origin;
     function startVector() {
       stage.dataset.view = 'vector';
@@ -1499,7 +1487,7 @@
       }
     }
     async function play() {
-      setPlaying(true);
+      playing = true;
       if (vector || !video.canPlayType('video/webm; codecs="vp9"')) { useVector(); return; }
       try {
         await video.play();
@@ -1513,16 +1501,15 @@
         }
         if (alphaOK) stage.dataset.view = 'video'; else useVector();
       } catch (e) {
-        if (e.name === 'NotAllowedError') setPlaying(false);
+        if (e.name === 'NotAllowedError') { playing = false; delete stage.dataset.view; }
         else if (e.name !== 'AbortError') useVector();
       }
     }
     function pause() {
-      setPlaying(false); video.pause();
+      playing = false; video.pause();
       vector?.contentWindow?.postMessage('demo:pause', frameOrigin);
     }
-    toggle.hidden = false;
-    toggle.addEventListener('click', () => playing ? pause() : play());
+
     video.querySelector('source').addEventListener('error', useVector);
     motion.addEventListener('change', () => {
       if (motion.matches) { pause(); delete stage.dataset.view; } else play();

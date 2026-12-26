@@ -19,19 +19,33 @@ async function main(){
     await page.goto(pathToFileURL(path.join(__dirname,'scene.html')).href);
     await page.evaluate(()=>document.fonts.ready);
     const rate=24, frames=rate*await page.evaluate(()=>duration);
+    const poster=await page.evaluate(()=>posterTime);
     const visible = t=>page.evaluate(t=>{draw(t);return [...document.querySelectorAll('#rows > g')].filter(e=>+e.getAttribute('opacity')>.99).map(e=>e.querySelector('text').textContent);},t);
-    assert.equal((await visible(2)).length,15);
-    assert.deepEqual(await visible(6.7),['Harbor.svg','Poppies.svg']);
+    assert.deepEqual(await visible(1.5),[]);
+    assert.equal((await visible(poster)).length,15);
+    assert.deepEqual(await visible(8),['Harbor.svg','Poppies.svg']);
+    const sizes=t=>page.evaluate(t=>{
+      draw(t);
+      const rect=s=>document.querySelector(s).getBoundingClientRect();
+      return {tile:+document.querySelector('#active').getAttribute('opacity'),
+        thumbnail:rect('#rows use').width, label:rect('#rows text').width,
+        taskbar:rect('#active').toJSON()};
+    },t);
+    const idle=await sizes(0), target=await sizes(1.5), hover=await sizes(4), full=await sizes(poster), filtered=await sizes(8);
+    assert(target.tile>idle.tile+.5);
+    assert(hover.thumbnail>full.thumbnail*1.35 && hover.label===full.label);
+    assert.equal(filtered.thumbnail,full.thumbnail);
+    for (const t of [target,hover,full,filtered]) assert.deepEqual(t.taskbar,idle.taskbar);
     for (let i=0;i<frames;i++) {
       await page.evaluate(t=>draw(t),i/rate);
       await page.screenshot({path:path.join(tmp,`${String(i).padStart(3,'0')}.png`),omitBackground:true});
     }
     await browser.close(); browser=null;
     ff(['-framerate',String(rate),'-i',path.join(tmp,'%03d.png'),'-an','-vf','scale=630:940:flags=lanczos','-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','0','-crf','34','-row-mt','1','-cpu-used','4',path.join(tmp,'taskbar-demo.webm')]);
-    ff(['-i',path.join(tmp,`${String(2*rate).padStart(3,'0')}.png`),'-frames:v','1','-c:v','libwebp','-lossless','1',path.join(tmp,'taskbar-demo.webp')]);
+    ff(['-i',path.join(tmp,`${String(Math.round(poster*rate)).padStart(3,'0')}.png`),'-frames:v','1','-c:v','libwebp','-lossless','1',path.join(tmp,'taskbar-demo.webp')]);
     // Decode the alpha plane, not just the container's alpha flag.
     for (const ext of ['webm','webp']) {
-      const decoder=ext==='webm' ? ['-c:v','libvpx-vp9','-ss','2'] : [];
+      const decoder=ext==='webm' ? ['-c:v','libvpx-vp9','-ss',String(poster)] : [];
       const alpha=execFileSync('ffmpeg',['-v','error',...decoder,'-i',path.join(tmp,'taskbar-demo.'+ext),'-vf','alphaextract','-frames:v','1','-f','rawvideo','-pix_fmt','gray','-'],{maxBuffer:4*1024*1024});
       assert.equal(alpha.length,ext==='webm' ? 630*940 : 840*1252);
       assert.equal(alpha[0],0); assert(alpha.includes(255));
