@@ -221,6 +221,8 @@
 
     /* Floating navigation */
     #topnav {
+      --nav-fg: rgba(255,255,255,.86);
+      --nav-strong: #fff;
       position: fixed;
       top: 18px;
       left: 50%;
@@ -233,25 +235,55 @@
       align-items: center;
       column-gap: 20px;
       transform: translateX(-50%);
-      background: rgba(255,255,255,.78);
-      border: 1px solid rgba(15,23,42,.08);
+      translate: 0;
+      background: transparent;
+      border: 0;
       border-radius: 16px;
-      box-shadow: 0 12px 34px -18px rgba(15,23,42,.42), inset 0 1px 0 rgba(255,255,255,.72);
+      box-shadow: none;
+      white-space: nowrap;
+      isolation: isolate;
+      transition: translate .36s cubic-bezier(.16,1,.3,1), color .3s, box-shadow .3s;
+    }
+    #topnav::before,
+    #topnav::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+    #topnav::before {
+      opacity: 1;
+      background: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)), rgba(15,23,42,.38);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
       backdrop-filter: blur(14px) saturate(140%);
       -webkit-backdrop-filter: blur(14px) saturate(140%);
-      white-space: nowrap;
-      transition: background .25s, box-shadow .25s;
     }
-    #topnav.scrolled {
-      background: rgba(255,255,255,.9);
-      box-shadow: 0 10px 30px -15px rgba(15,23,42,.38), 0 0 0 1px rgba(15,23,42,.04);
+    #topnav::after {
+      opacity: 0;
+      background: rgba(255,255,255,.74);
+      box-shadow: 0 0 0 1px rgba(15,23,42,.06), 0 8px 24px -14px rgba(15,23,42,.3);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
     }
+    #topnav[data-tucked="true"] {
+      translate: 0 calc(-100% - 44px);
+      transition: translate .28s cubic-bezier(.65,0,.35,1), color .3s, box-shadow .3s;
+    }
+    #topnav.on-light {
+      --nav-fg: rgba(15,23,42,.72);
+      --nav-strong: #0f172a;
+    }
+    #topnav.on-light::before { opacity: 0; }
+    #topnav.on-light::after { opacity: 1; }
     .nav-logo {
       display: flex;
       align-items: center;
       gap: 6px;
       width: fit-content;
-      color: var(--text) !important;
+      color: var(--nav-strong) !important;
       font-size: 15.5px;
       font-weight: 650;
       letter-spacing: -.03em;
@@ -264,7 +296,9 @@
       border-radius: 5px;
       box-shadow: none;
       transform: translateY(1px);
+      transition: filter .3s;
     }
+    #topnav.on-light .nav-logo img { filter: brightness(0); }
     .nav-links {
       display: flex;
       align-items: center;
@@ -272,12 +306,12 @@
     }
     .nav-links a {
       position: relative;
-      color: rgba(15,23,42,.72);
+      color: var(--nav-fg);
       font-size: 15px;
       font-weight: 500;
       letter-spacing: -.01em;
       text-decoration: none;
-      transition: color .15s;
+      transition: color .3s;
     }
     .nav-links a::after {
       content: '';
@@ -292,7 +326,7 @@
       transition: transform .22s ease;
     }
     .nav-links a:hover,
-    .nav-links a.active { color: var(--text); }
+    .nav-links a.active { color: var(--nav-strong); }
     .nav-links a:hover::after,
     .nav-links a.active::after {
       transform: scaleX(1);
@@ -312,15 +346,21 @@
       height: 36px;
       padding: 0 13px;
       border-radius: 11px;
-      background: #0f172a;
-      color: #fff !important;
+      background: #fff;
+      color: #0f172a !important;
       font-size: 14px;
       font-weight: 550;
       text-decoration: none;
-      box-shadow: 0 5px 14px -7px rgba(15,23,42,.65);
-      transition: background .15s, transform .15s;
+      box-shadow: inset 0 0 6px 1px rgba(203,213,225,.45), 0 4px 12px -4px rgba(15,23,42,.35);
+      transition: color .3s, background .3s, box-shadow .3s, transform .15s;
     }
-    .nav-gh:hover { background: #273449; transform: translateY(-1px); }
+    .nav-gh:hover { background: #f8fafc; transform: translateY(-1px); }
+    #topnav.on-light .nav-gh {
+      background: #0f172a;
+      color: #fff !important;
+      box-shadow: none;
+    }
+    #topnav.on-light .nav-gh:hover { background: #273449; }
     .nav-gh svg { width: 15px; height: 15px; }
     .menu-toggle {
       display: none;
@@ -328,11 +368,13 @@
       height: 36px;
       border: 0;
       border-radius: 10px;
-      background: rgba(15,23,42,.06);
-      color: var(--text);
+      background: rgba(255,255,255,.1);
+      color: var(--nav-strong);
       place-items: center;
       cursor: pointer;
+      transition: color .3s, background .3s;
     }
+    #topnav.on-light .menu-toggle { background: rgba(15,23,42,.05); }
     .menu-toggle span {
       position: relative;
       display: block;
@@ -1356,6 +1398,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
+      #topnav[data-tucked="true"] { translate: 0; }
       .nav-panel, .menu-toggle span::before, .menu-toggle span::after { transition: none; }
       .hv-video { display: none; }
       .hv-poster { display: block; }
@@ -1372,7 +1415,7 @@
 <div class="grain"></div>
 
 <!-- Floating navigation -->
-<nav id="topnav" aria-label="Main navigation">
+<nav id="topnav" class="on-light" data-tucked="false" aria-label="Main navigation">
   <a class="nav-logo" href="#top" aria-label="FanFolder home">
     <img src="app.svg" alt="" />
     FanFolder
@@ -1400,7 +1443,7 @@
 </nav>
 
 <!-- ── Hero ─────────────────────────────────────────────────────── -->
-<header class="hero">
+<header class="hero" data-hero>
   <div class="hero-copy">
     <h1>Recent files<br /><span class="grad">in one click.</span></h1>
     <p>FanFolder is a free Windows app. Click its taskbar icon to open recent documents, Downloads, or any folder you choose.</p>
@@ -1799,14 +1842,85 @@
 (function () {
   'use strict';
 
-  // ── Nav background on scroll ─────────────────────────────────
+  // Floating navigation: adapt its contrast and tuck on downward scroll.
   var nav = document.getElementById('topnav');
-  function onScroll() {
-    if (window.scrollY > 8) nav.classList.add('scrolled');
-    else nav.classList.remove('scrolled');
+  var hero = document.querySelector('[data-hero]');
+  var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var lastScrollY = window.scrollY;
+  var navFramePending = false;
+
+  function parsedColor(element) {
+    var color = getComputedStyle(element).backgroundColor;
+    var values = color.match(/[\d.]+/g);
+    if (!values || values.length < 3) return null;
+    return {
+      r: Number(values[0]),
+      g: Number(values[1]),
+      b: Number(values[2]),
+      a: values.length > 3 ? Number(values[3]) : 1
+    };
   }
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+
+  function luminanceAt(x, y) {
+    var stack = document.elementsFromPoint(x, y);
+    for (var i = 0; i < stack.length; i++) {
+      var element = stack[i];
+      if (nav.contains(element)) continue;
+      while (element && element !== document.documentElement) {
+        var color = parsedColor(element);
+        if (color && color.a > 0.08) {
+          var rgb = [color.r, color.g, color.b].map(function (value) {
+            value /= 255;
+            return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+          });
+          return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+        }
+        element = element.parentElement;
+      }
+    }
+    var bodyColor = parsedColor(document.body);
+    return bodyColor ? (.2126 * bodyColor.r + .7152 * bodyColor.g + .0722 * bodyColor.b) / 255 : 1;
+  }
+
+  function updateNavTone() {
+    var open = document.getElementById('nav-panel').dataset.open === 'true';
+    var rect = nav.getBoundingClientRect();
+    var sampleY = parseFloat(getComputedStyle(nav).top) + rect.height / 2;
+    var samples = [.25, .5, .75].map(function (part) {
+      return luminanceAt(rect.left + rect.width * part, sampleY);
+    });
+    var average = samples.reduce(function (sum, value) { return sum + value; }, 0) / samples.length;
+    nav.classList.toggle('on-light', open || average > .42);
+  }
+
+  function updateNavScroll(forceShow) {
+    var y = window.scrollY;
+    var delta = y - lastScrollY;
+    if (forceShow || Math.abs(delta) >= 6) {
+      var heroBottom = hero ? hero.getBoundingClientRect().bottom + y : 240;
+      var focused = nav.querySelector(':focus-visible');
+      var open = document.getElementById('nav-panel').dataset.open === 'true';
+      var tucked = !motionQuery.matches && !forceShow && !open && !focused && y >= heroBottom && delta > 0;
+      nav.dataset.tucked = tucked ? 'true' : 'false';
+      lastScrollY = y;
+    }
+    updateNavTone();
+  }
+
+  function scheduleNavUpdate() {
+    if (navFramePending) return;
+    navFramePending = true;
+    requestAnimationFrame(function () {
+      navFramePending = false;
+      updateNavScroll(false);
+    });
+  }
+
+  updateNavScroll(true);
+  window.addEventListener('scroll', scheduleNavUpdate, { passive: true });
+  window.addEventListener('resize', scheduleNavUpdate);
+  motionQuery.addEventListener('change', function () { updateNavScroll(true); });
+  nav.addEventListener('focusin', function () { nav.dataset.tucked = 'false'; });
 
   // ── Scroll-reveal via IntersectionObserver ───────────────────
   var items = document.querySelectorAll('.reveal');
@@ -1880,8 +1994,10 @@
     var setMenu = function (open, returnFocus) {
       panel.dataset.open = open ? 'true' : 'false';
       panel.inert = !open;
+      nav.dataset.tucked = 'false';
       mt.setAttribute('aria-expanded', open ? 'true' : 'false');
       mt.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      updateNavTone();
       if (returnFocus) mt.focus();
     };
     mt.addEventListener('click', function () {
