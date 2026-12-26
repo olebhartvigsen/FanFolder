@@ -508,33 +508,21 @@
     }
     .trust-item svg { width: 16px; height: 16px; stroke: var(--green); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
-    /* ── Hero visual (static fan mockup) ─────────────────────────────── */
-    .hero-visual {
-      position: relative;
-      height: 520px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* Homepage menu demonstration */
+    .menu-demo { width: 100%; max-width: 420px; min-width: 0; margin: 0; justify-self: center; }
+    .demo-stage { position: relative; aspect-ratio: 420 / 626; }
+    .demo-stage > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+    .demo-stage video, .demo-stage iframe { visibility: hidden; }
+    .demo-stage[data-view="video"] video, .demo-stage[data-view="vector"] iframe { visibility: visible; }
+    .demo-stage[data-view] img { visibility: hidden; }
+    .menu-demo figcaption {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+      margin-top: .5rem; color: var(--muted); font-size: .875rem; text-align: left;
     }
-    .hv-glow {
-      position: absolute; inset: 0;
-      background:
-        radial-gradient(ellipse 60% 50% at 50% 55%, rgba(76,200,106,.25), transparent 65%),
-        radial-gradient(ellipse 40% 40% at 30% 40%, rgba(155,110,212,.2), transparent 70%),
-        radial-gradient(ellipse 40% 40% at 70% 30%, rgba(74,130,232,.18), transparent 70%);
-      filter: blur(20px);
-      pointer-events: none;
-    }
-    .hv-video {
-      position: relative;
-      max-width: 100%;
-      max-height: 100%;
-      height: 100%;
-      width: auto;
-      object-fit: contain;
-      background: transparent;
-      display: block;
-      mix-blend-mode: multiply;
+    .menu-demo button {
+      flex: none; min-height: 44px; padding: 0 .65rem; background: transparent;
+      color: var(--text); font: inherit; border: 0; text-decoration: underline;
+      text-underline-offset: .2em; cursor: pointer;
     }
     .hv-stage {
       position: relative;
@@ -1140,7 +1128,6 @@
       .hero-copy p, .btn-row, .trust-row { margin-left: auto; margin-right: auto; }
       .btn-row { justify-content: center; }
       .trust-row { justify-content: center; }
-      .hero-visual { height: 420px; order: -1; }
       .hv-fan { width: 300px; height: 400px; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .bento { grid-template-columns: repeat(2, 1fr); }
@@ -1217,8 +1204,6 @@
     .btn-primary { white-space: normal; }
 
     .hero .trust-row { max-width: 620px; }
-    .hero .hero-visual { min-width: 0; }
-    .hv-poster { display: none; width: 100%; height: 100%; object-fit: contain; }
 
     .bento.four { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .bento-card::before, .bc-visual { display: none; }
@@ -1361,7 +1346,7 @@
       .bento.four { grid-template-columns: 1fr; }
       .hero { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 6rem; }
       .hero-copy { min-width: 0; }
-      .hero-visual { height: 280px; order: 2; }
+      .menu-demo { order: 2; }
       .hero-copy { order: 1; }
       .hero { text-align: left; }
       .hero-copy p, .btn-row, .trust-row { min-width: 0; margin-left: 0; margin-right: 0; }
@@ -1371,7 +1356,6 @@
       .hero { padding-top: 5.5rem; }
       .hero h1 { font-size: clamp(36px, 11.5vw, 46px); line-height: 1.02; overflow-wrap: normal; }
       .hero-copy p { font-size: 1rem; line-height: 1.6; }
-      .hero-visual { height: 230px; }
       .hero .btn-row { align-items: stretch; }
       .hero .btn { width: 100%; justify-content: center; white-space: normal; }
       .section-wrap { padding: 3.5rem 20px; }
@@ -1400,8 +1384,6 @@
       html { scroll-behavior: auto; }
       #topnav[data-tucked="true"] { translate: 0; }
       .nav-panel, .menu-toggle span::before, .menu-toggle span::after { transition: none; }
-      .hv-video { display: none; }
-      .hv-poster { display: block; }
     }
   </style>
 </head>
@@ -1466,53 +1448,82 @@
     </div>
   </div>
 
-  <!-- Hero visual: autoplaying screen-capture of the fan opening -->
-  <div class="hero-visual" aria-hidden="true">
-    <div class="hv-glow"></div>
-    <img class="hv-poster" src="hero-poster.jpg" width="720" height="1280" alt="" />
-    <video class="hv-video" poster="hero-poster.jpg"
-           id="heroVideo"
-           autoplay
-           muted
-           loop
-           playsinline
-           webkit-playsinline
-           preload="auto"
-           disablepictureinpicture>
-      <source src="ff-chromakey.webm" type="video/webm">
-      <source src="ff-chromakey.mp4" type="video/mp4">
-    </video>
-  </div>
+  <figure class="menu-demo">
+    <div class="demo-stage" id="demo-stage">
+      <img src="assets/taskbar-demo.webp" alt="FanFolder menu with 15 files, including thumbnails of a sailboat and red poppies beside their SVG filenames." width="840" height="1252">
+      <video id="heroVideo" width="630" height="940" muted loop playsinline preload="none" aria-describedby="demo-caption">
+        <source src="assets/taskbar-demo.webm" type='video/webm; codecs="vp9"'>
+      </video>
+    </div>
+    <figcaption><span id="demo-caption">Animated demo: type &quot;svg&quot; to find two drawings by their thumbnails.</span>
+      <button type="button" id="demo-toggle" aria-controls="demo-stage" hidden>Play demo</button>
+    </figcaption>
+  </figure>
 </header>
 
 <script>
-  // Some browsers (Safari, mobile Chrome) refuse autoplay unless muted is
-  // explicitly set from JS after the element is in the DOM.
-  (function () {
-    var v = document.getElementById('heroVideo');
-    if (!v) return;
-    v.muted = true;
-    v.defaultMuted = true;
-    var tryPlay = function () {
-      var p = v.play();
-      if (p && typeof p.catch === 'function') { p.catch(function () {}); }
-    };
-    var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    function syncMotionPreference() {
-      v.autoplay = !prefersReducedMotion.matches;
-      if (prefersReducedMotion.matches) v.pause();
-      else tryPlay();
+  (() => {
+    const video = document.getElementById('heroVideo');
+    const toggle = document.getElementById('demo-toggle');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const stage = document.getElementById('demo-stage');
+    let playing = false, vector, alphaOK = false;
+    function setPlaying(value) {
+      playing = value;
+      toggle.textContent = value ? 'Pause demo' : 'Play demo';
     }
-    if (typeof prefersReducedMotion.addEventListener === 'function') {
-      prefersReducedMotion.addEventListener('change', syncMotionPreference);
+    const frameOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    function startVector() {
+      stage.dataset.view = 'vector';
+      vector.contentWindow.postMessage('demo:play', frameOrigin);
     }
-    syncMotionPreference();
-    if (v.readyState >= 2 && !prefersReducedMotion.matches) tryPlay();
-    v.addEventListener('loadedmetadata', function () { if (!prefersReducedMotion.matches) tryPlay(); }, { once: true });
-    v.addEventListener('canplay', function () { if (!prefersReducedMotion.matches) tryPlay(); }, { once: true });
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && !prefersReducedMotion.matches) tryPlay();
+    function useVector() {
+      if (!playing) return;
+      video.pause();
+      if (vector) {
+        if (vector.dataset.ready) startVector();
+      } else {
+        vector = document.createElement('iframe');
+        vector.title = 'Animated FanFolder menu with SVG previews';
+        vector.tabIndex = -1;
+        vector.src = 'scripts/menu-demo/scene.html';
+        vector.addEventListener('load', () => {
+          vector.dataset.ready = 'true';
+          if (playing) startVector();
+        }, {once:true});
+        stage.append(vector);
+      }
+    }
+    async function play() {
+      setPlaying(true);
+      if (vector || !video.canPlayType('video/webm; codecs="vp9"')) { useVector(); return; }
+      try {
+        await video.play();
+        if (!playing || vector) return;
+        if (!alphaOK) {
+          // Some decoders play VP9 but discard alpha. The upper-left pixel is always clear.
+          const c = document.createElement('canvas'); c.width = c.height = 1;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(video, 0, 0, 1, 1, 0, 0, 1, 1);
+          alphaOK = ctx.getImageData(0,0,1,1).data[3] < 16;
+        }
+        if (alphaOK) stage.dataset.view = 'video'; else useVector();
+      } catch (e) {
+        if (e.name === 'NotAllowedError') setPlaying(false);
+        else if (e.name !== 'AbortError') useVector();
+      }
+    }
+    function pause() {
+      setPlaying(false); video.pause();
+      vector?.contentWindow?.postMessage('demo:pause', frameOrigin);
+    }
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => playing ? pause() : play());
+    video.querySelector('source').addEventListener('error', useVector);
+    motion.addEventListener('change', () => {
+      if (motion.matches) { pause(); delete stage.dataset.view; } else play();
     });
+    if (!motion.matches) play();
   })();
 </script>
 

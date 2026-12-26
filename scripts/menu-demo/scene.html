@@ -1,0 +1,123 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>FanFolder menu animation source</title>
+<style>
+  * { box-sizing: border-box }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent }
+  svg { display: block; width: 100%; height: 100%; font-family: 'Segoe UI', 'Liberation Sans', sans-serif }
+  .filename { fill: white; font-size: 19px; font-weight: 500 }
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 626" role="img" aria-label="Animated example of the FanFolder taskbar menu">
+  <defs>
+    <linearGradient id="bar" x2="0" y2="1"><stop stop-color="#f1f5f9"/><stop offset="1" stop-color="#dce6ef"/></linearGradient>
+    <g id="doc"><path d="M-16-21H5l11 11v30h-32z" fill="#fcfdff" stroke="#9caebb" stroke-width="1.3"/><path d="M5-21v11h11" fill="#d5e0e6"/></g>
+    <g id="sheet"><use href="#doc"/><rect x="-18" y="-6" width="29" height="22" rx="3" fill="#187044"/><path d="M-13 0H7M-13 6H7M-13 11H7M-6-2v15M1-2v15" fill="none" stroke="#dcf5dc" stroke-width="1.5"/></g>
+    <g id="word"><use href="#doc"/><path d="M-11-8H1M-11-3H9" stroke="#6698d4" stroke-width="2"/><rect x="-20" y="0" width="27" height="17" rx="3" fill="#2160b2"/><path d="m-15 4 2 9 4-6 3 6 3-9" fill="none" stroke="#fff" stroke-width="1.8"/></g>
+    <g id="notes"><use href="#doc"/><path d="M-10-7H1M-10 0H10M-10 6H10M-10 12H4" stroke="#58768a" stroke-width="2.4"/></g>
+    <g id="pdf"><use href="#doc"/><rect x="-20" y="-2" width="32" height="16" rx="2" fill="#b24038"/><text x="-4" y="10" text-anchor="middle" fill="white" font-size="10" font-weight="bold">PDF</text></g>
+    <g id="picture"><rect x="-21" y="-17" width="42" height="34" rx="4" fill="#fff" stroke="#8a9eae"/><path d="M-18-14h36v28h-36z" fill="#a6d9e7"/><circle cx="9" cy="-7" r="3" fill="#fff3c1"/><path d="m-18 7 11-11 13 14 5-6 7 6v4h-36z" fill="#477a79"/></g>
+    <g id="slides"><use href="#doc"/><rect x="-19" y="-5" width="28" height="21" rx="3" fill="#bc4f29"/><path d="M-13 10V4m6 6V0m6 10V-2" stroke="#fff4da" stroke-width="3"/></g>
+    <g id="archive"><use href="#doc"/><path d="M-6-18V7" fill="none" stroke="#786f91" stroke-width="5" stroke-dasharray="3 2"/><rect x="-10" y="8" width="9" height="6" rx="2" fill="#786f91"/></g>
+    <!-- These are miniatures of the actual sample drawings, not file-type badges. -->
+    <g id="harbor"><image href="harbor.svg" x="-20" y="-20" width="40" height="40"/></g>
+    <g id="poppies"><image href="poppies.svg" x="-20" y="-20" width="40" height="40"/></g>
+  </defs>
+  <g id="camera">
+    <g id="rows"></g>
+    <g id="search" transform="translate(147 12)" opacity="0">
+      <rect x="0" y="0" width="190" height="33" rx="16.5" fill="#28323e" fill-opacity=".87" stroke="#bfc8d0"/>
+      <g fill="none" stroke="#f1f4f7" stroke-width="2"><circle cx="17" cy="15" r="5.4"/><path d="m21 19 5 5"/></g>
+      <text fill="white" font-size="19" id="query" x="36" y="23"></text><path id="caret" d="M0 7v19" stroke="white" stroke-width="1.5"/>
+    </g>
+    <!-- Only the taskbar segment has a surface; the desktop is transparent. -->
+    <g transform="translate(-150 144)">
+      <rect x="153" y="427" width="267" height="49" rx="14" fill="url(#bar)" stroke="#a9b5c3"/>
+      <g transform="translate(170 452)" fill="#2279c1"><path d="M-11-11h10v10h-10zM1-11h10v10H1zM-11 1h10v10h-10zM1 1h10v10H1z"/></g>
+      <g fill="none" stroke="#475666" stroke-width="2.8"><circle cx="221" cy="448" r="8.5"/><path d="m227 454 8 8"/></g>
+      <g transform="translate(280 452)"><path d="M-16-10h13l4 4h15v18h-32z" fill="#d79728"/><path d="M-15-5h31l-2 17h-28z" fill="#efbb4b"/><path d="M-12-3h25" stroke="#ffdf8a" stroke-width="1.7"/></g>
+      <g transform="translate(337 452)" fill="#446595"><rect x="-12" y="-14" width="24" height="27" rx="4"/><path d="M-7-6H7M-7 0H7M-7 6H3" stroke="#ecf3ff" stroke-width="2"/></g>
+      <rect id="active" x="370" y="431" width="42" height="42" rx="8" fill="white"/><image href="../../app.svg" x="375" y="434" width="34" height="34"/>
+      <rect id="indicator" x="385" y="471" width="14" height="3" rx="1.5" fill="#306e9d"/>
+      <circle id="pulse" cx="392" cy="451" r="15" fill="none" stroke="#226c76" stroke-width="2"/>
+    </g>
+    <g id="pointer"><path d="M1 1v23l6.5-6.2 4.5 9.5 4-2-4.6-9.3 8.7-.5z" fill="#203344" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>
+  </g>
+</svg>
+<script>
+'use strict';
+// One scene drives both the alpha video and the fallback. No captured frames.
+const duration = 10;
+const files = [
+  ['Harbor.svg','harbor'], ['Budget.xlsx','sheet'], ['Field notes.txt','notes'],
+  ['Project brief.docx','word'], ['Coast.jpg','picture'], ['Itinerary.pdf','pdf'],
+  ['Poppies.svg','poppies'], ['Slides.pptx','slides'], ['Packing list.txt','notes'],
+  ['Expenses.csv','sheet'], ['Invoice.pdf','pdf'], ['Workshop.docx','word'],
+  ['Assets.zip','archive'], ['Timetable.xlsx','sheet'], ['Reading list.pdf','pdf']
+];
+const $ = s => document.querySelector(s);
+function el(tag, attrs, parent) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,v);
+  parent.append(n); return n;
+}
+const rows = files.map(([name,icon]) => {
+  const row=el('g',{},$('#rows'));
+  const pill=el('rect',{y:-12.5,height:25,rx:12.5,fill:'#242934','fill-opacity':.91},row);
+  const text=el('text',{x:-27,y:6.5,'text-anchor':'end',class:'filename'},row);
+  text.textContent=name;
+  const w=text.getComputedTextLength()+18; pill.setAttribute('x',-18-w); pill.setAttribute('width',w);
+  el('use',{href:'#'+icon,transform:'scale(.71)'},row);
+  return row;
+});
+const clamp=x=>Math.min(1,Math.max(0,x)), phase=(t,a,b)=>clamp((t-a)/(b-a)), ease=x=>x*x*(3-2*x), mix=(a,b,k)=>a+(b-a)*k;
+function position(slot,count) {
+  const angle=(count===1?0:slot/(count-1)-.5)*Math.min(count*1.5,22)*Math.PI/180;
+  const d=29+slot*35.5;
+  return [242+d*Math.sin(angle),571-d*Math.cos(angle)];
+}
+const all=files.map((_,i)=>i);
+const layouts=['','s','sv','svg'].map(q => all.filter(i=>files[i][0].toLowerCase().includes(q)));
+// Allow time to read the full fan, then frame the two SVG miniatures close up.
+function draw(t) {
+  const steps=[ease(phase(t,3.8,4.0)),ease(phase(t,4.25,4.45)),ease(phase(t,4.7,4.90))];
+  const restore=ease(phase(t,8.48,8.76)), close=ease(phase(t,9.20,9.48));
+  const zoom=ease(phase(t,5.25,6.20))*(1-ease(phase(t,7.40,8.40)));
+  $('#camera').setAttribute('transform',`translate(${mix(242,279,zoom)} ${mix(520,319,zoom)}) scale(${1+zoom}) translate(-242 -520)`);
+  rows.forEach((g,i)=>{
+    const show=phase(t,.58+i*.025,.88+i*.025), pop=1-(1-show)**5;
+    const [ox,oy]=position(i,files.length);
+    let x=ox, y=oy, alpha=1;
+    steps.forEach((k,j)=>{
+      const matches=layouts[j+1], slot=matches.indexOf(i);
+      if(slot>=0){const [tx,ty]=position(slot,matches.length); x=mix(x,tx,k); y=mix(y,ty,k);}
+      else alpha*=1-k;
+    });
+    x=mix(x,ox,restore); y=mix(y,oy,restore);
+    const hover=i===0?1+.36*ease(phase(t,6.14,6.48))*(1-ease(phase(t,7.32,7.64))):1;
+    g.setAttribute('opacity',show*mix(alpha,1,restore)*(1-close));
+    g.setAttribute('transform',`translate(${mix(242,x,pop)} ${mix(571,y,pop)}) scale(${mix(.40,1,pop)*hover})`);
+  });
+  const q=t<3.8?'':t<4.25?'s':t<4.70?'sv':'svg';
+  $('#search').setAttribute('opacity',ease(phase(t,3.81,4.05))*(1-restore));
+  $('#query').textContent=q; $('#caret').setAttribute('transform',`translate(${38+$('#query').getComputedTextLength()} 0)`);
+  const opened=ease(phase(t,.58,.90))*(1-close);
+  $('#active').setAttribute('opacity',.22+.56*opened); $('#indicator').setAttribute('opacity',opened);
+  const p=phase(t,.54,1.02); $('#pulse').setAttribute('r',11+21*p); $('#pulse').setAttribute('opacity',p>0?(1-p)*.85:0);
+  const k=ease(phase(t,.08,.54)), hover=ease(phase(t,5.75,6.46)), reset=ease(phase(t,7.53,8.42));
+  const x=mix(mix(294,244,k),250,hover*(1-reset)), y=mix(mix(557,595,k),546,hover*(1-reset));
+  const end=ease(phase(t,9.42,9.94));
+  $('#pointer').setAttribute('transform',`translate(${mix(x,294,end)} ${mix(y,557,end)}) scale(.78)`);
+}
+draw(2);
+// Used only when a browser cannot composite transparent WebM.
+let elapsed=0, start=null, frame=0;
+function tick(now) {
+  draw(((elapsed + now - start) / 1000) % duration);
+  frame=requestAnimationFrame(tick);
+}
+window.addEventListener('message', e => {
+  if (e.source !== parent || e.origin !== location.origin) return;
+  if (e.data === 'demo:play' && start===null) { start=performance.now(); tick(start); }
+  if (e.data === 'demo:pause' && start!==null) { elapsed+=performance.now()-start; start=null; cancelAnimationFrame(frame); }
+});
+</script>

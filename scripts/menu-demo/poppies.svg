@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Poppies: a red botanical print</title>
+  <rect x="1" y="1" width="62" height="62" rx="8" fill="#f4f1d7" stroke="#556849" stroke-width="2"/>
+  <path d="M23 58q1-18 4-28m-3 17q8-11 20-20" fill="none" stroke="#326752" stroke-width="4"/>
+  <path d="M24 50Q10 51 9 39q12-2 15 11m6-11q2-12 14-13-2 10-14 13" fill="#568b65"/>
+  <g fill="#d64a41"><circle cx="17" cy="21" r="10"/><circle cx="28" cy="16" r="10"/><circle cx="34" cy="25" r="9"/><circle cx="23" cy="30" r="10"/></g>
+  <circle cx="25" cy="23" r="5" fill="#482e3b"/><path d="M43 25q-4-10 3-13 9-2 9 6-1 6-12 7z" fill="#ec7460"/>
+</svg>
