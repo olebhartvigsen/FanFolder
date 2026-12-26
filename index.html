@@ -509,21 +509,24 @@
     .trust-item svg { width: 16px; height: 16px; stroke: var(--green); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
     /* Homepage menu demonstration */
-    .menu-demo { width: 100%; max-width: 420px; min-width: 0; margin: 0; justify-self: center; }
+    .menu-demo {
+      position: relative; width: 100%; min-width: 0; margin: 0; place-self: start center;
+      /* Leave room for the floating nav and a bottom gutter, including on landscape phones. */
+      max-width: min(420px, calc((100vh - 6rem) * 420 / 626));
+      max-width: min(420px, calc((100svh - 6rem) * 420 / 626));
+    }
     .demo-stage { position: relative; aspect-ratio: 420 / 626; }
     .demo-stage > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
     .demo-stage video, .demo-stage iframe { visibility: hidden; }
     .demo-stage[data-view="video"] video, .demo-stage[data-view="vector"] iframe { visibility: visible; }
     .demo-stage[data-view] img { visibility: hidden; }
-    .menu-demo figcaption {
-      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
-      margin-top: .5rem; color: var(--muted); font-size: .875rem; text-align: left;
+    #demo-toggle {
+      position: absolute; right: 0; bottom: 0; width: 44px; height: 44px;
+      padding: 0; border: 0; border-radius: 50%; color: var(--text);
+      background: transparent; cursor: pointer;
     }
-    .menu-demo button {
-      flex: none; min-height: 44px; padding: 0 .65rem; background: transparent;
-      color: var(--text); font: inherit; border: 0; text-decoration: underline;
-      text-underline-offset: .2em; cursor: pointer;
-    }
+    #demo-toggle svg { width: 18px; height: 18px; vertical-align: middle; fill: currentColor; }
+    #demo-toggle:not([data-playing]) .pause-icon, #demo-toggle[data-playing] .play-icon { display: none; }
     .hv-stage {
       position: relative;
       width: 100%;
@@ -1451,13 +1454,13 @@
   <figure class="menu-demo">
     <div class="demo-stage" id="demo-stage">
       <img src="assets/taskbar-demo.webp" alt="FanFolder menu with 15 files, including thumbnails of a sailboat and red poppies beside their SVG filenames." width="840" height="1252">
-      <video id="heroVideo" width="630" height="940" muted loop playsinline preload="none" aria-describedby="demo-caption">
+      <video id="heroVideo" width="630" height="940" muted loop playsinline preload="none" aria-label="FanFolder menu filtering 15 files to two SVG drawings">
         <source src="assets/taskbar-demo.webm" type='video/webm; codecs="vp9"'>
       </video>
     </div>
-    <figcaption><span id="demo-caption">Animated demo: type &quot;svg&quot; to find two drawings by their thumbnails.</span>
-      <button type="button" id="demo-toggle" aria-controls="demo-stage" hidden>Play demo</button>
-    </figcaption>
+    <button type="button" id="demo-toggle" aria-controls="demo-stage" aria-label="Play demo" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-icon" d="M7 3v18l14-9z"/><path class="pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+    </button>
   </figure>
 </header>
 
@@ -1470,7 +1473,8 @@
     let playing = false, vector, alphaOK = false;
     function setPlaying(value) {
       playing = value;
-      toggle.textContent = value ? 'Pause demo' : 'Play demo';
+      toggle.setAttribute('aria-label', value ? 'Pause demo' : 'Play demo');
+      toggle.toggleAttribute('data-playing', value);
     }
     const frameOrigin = location.protocol === 'file:' ? '*' : location.origin;
     function startVector() {
