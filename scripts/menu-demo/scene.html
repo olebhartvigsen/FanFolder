@@ -9,7 +9,7 @@
 </style>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 626" role="img" aria-label="Animated example of the FanFolder taskbar menu">
   <defs>
-    <linearGradient id="bar" x2="0" y2="1"><stop stop-color="#f1f5f9"/><stop offset="1" stop-color="#dce6ef"/></linearGradient>
+
     <g id="doc"><path d="M-16-21H5l11 11v30h-32z" fill="#fcfdff" stroke="#9caebb" stroke-width="1.3"/><path d="M5-21v11h11" fill="#d5e0e6"/></g>
     <g id="sheet"><use href="#doc"/><rect x="-18" y="-6" width="29" height="22" rx="3" fill="#187044"/><path d="M-13 0H7M-13 6H7M-13 11H7M-6-2v15M1-2v15" fill="none" stroke="#dcf5dc" stroke-width="1.5"/></g>
     <g id="word"><use href="#doc"/><path d="M-11-8H1M-11-3H9" stroke="#6698d4" stroke-width="2"/><rect x="-20" y="0" width="27" height="17" rx="3" fill="#2160b2"/><path d="m-15 4 2 9 4-6 3 6 3-9" fill="none" stroke="#fff" stroke-width="1.8"/></g>
@@ -29,23 +29,19 @@
       <g fill="none" stroke="#f1f4f7" stroke-width="2"><circle cx="17" cy="15" r="5.4"/><path d="m21 19 5 5"/></g>
       <text fill="white" font-size="19" id="query" x="36" y="23"></text><path id="caret" d="M0 7v19" stroke="white" stroke-width="1.5"/>
     </g>
-    <!-- Only the taskbar segment has a surface; the desktop is transparent. -->
-    <g transform="translate(-150 144)">
-      <rect x="153" y="427" width="267" height="49" rx="14" fill="url(#bar)" stroke="#a9b5c3"/>
-      <g transform="translate(170 452)" fill="#2279c1"><path d="M-11-11h10v10h-10zM1-11h10v10H1zM-11 1h10v10h-10zM1 1h10v10H1z"/></g>
-      <g fill="none" stroke="#475666" stroke-width="2.8"><circle cx="221" cy="448" r="8.5"/><path d="m227 454 8 8"/></g>
-      <g transform="translate(280 452)"><path d="M-16-10h13l4 4h15v18h-32z" fill="#d79728"/><path d="M-15-5h31l-2 17h-28z" fill="#efbb4b"/><path d="M-12-3h25" stroke="#ffdf8a" stroke-width="1.7"/></g>
-      <g transform="translate(337 452)" fill="#446595"><rect x="-12" y="-14" width="24" height="27" rx="4"/><path d="M-7-6H7M-7 0H7M-7 6H3" stroke="#ecf3ff" stroke-width="2"/></g>
-      <rect id="active" x="370" y="431" width="42" height="42" rx="8" fill="white"/><image href="../../app.svg" x="375" y="434" width="34" height="34"/>
-      <rect id="indicator" x="385" y="471" width="14" height="3" rx="1.5" fill="#306e9d"/>
-      <circle id="pulse" cx="392" cy="451" r="15" fill="none" stroke="#226c76" stroke-width="2"/>
+    <!-- Microsoft Windows 11 screenshot, adapted under CC BY 4.0. See taskbar-source.md. -->
+    <g transform="translate(8 576)">
+      <image id="taskbar" href="windows-11-taskbar.png" width="2400" height="237" transform="scale(.166666667)"/>
+      <rect id="active" x="218" y="2.5" width="33" height="35" rx="4" fill="white" fill-opacity=".76" opacity="0"/>
+      <image id="app-pin" href="../../app.svg" x="222.5" y="7.5" width="23.5" height="23.5"/>
     </g>
+    <circle id="pulse" cx="242" cy="596" r="15" fill="none" stroke="#226c76" stroke-width="2"/>
     <g id="pointer"><path d="M1 1v23l6.5-6.2 4.5 9.5 4-2-4.6-9.3 8.7-.5z" fill="#203344" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>
   </g>
 </svg>
 <script>
 'use strict';
-// One scene drives both the alpha video and the fallback. No captured frames.
+// The video and fallback share the same captured taskbar and animated menu.
 const duration = 12, posterTime = 5.5;
 const files = [
   ['Harbor.svg','harbor'], ['Budget.xlsx','sheet'], ['Field notes.txt','notes'],
@@ -117,8 +113,7 @@ function draw(t) {
   $('#query').textContent=q; $('#caret').setAttribute('transform',`translate(${38+$('#query').getComputedTextLength()} 0)`);
   const opened=ease(phase(t,openAt,openAt+.30))*(1-close);
   const tileHover=ease(clamp((21-Math.max(Math.abs(px-241),Math.abs(py-596)))/8));
-  $('#active').setAttribute('opacity',.12+.80*Math.max(tileHover,.70*opened));
-  $('#indicator').setAttribute('opacity',opened);
+  $('#active').setAttribute('opacity',Math.max(tileHover,opened));
   const p=phase(t,t<closeAt?openAt:closeAt,t<closeAt?openAt+.40:closeAt+.40);
   $('#pulse').setAttribute('r',11+21*p); $('#pulse').setAttribute('opacity',p>0?(1-p)*.85:0);
   $('#pointer').setAttribute('transform',`translate(${px} ${py}) scale(.78)`);
